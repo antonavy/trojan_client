@@ -1,0 +1,25 @@
+services:
+  trojan-proxy:
+    build: .
+    container_name: trojan-proxy
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./config.template.json:/etc/xray/config.template.json:ro
+    ports:
+      # Expose to host if needed for testing (optional, can remove)
+      - "1087:1087"
+      - "1080:1080"
+    networks:
+      - proxy_net
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "1087"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  proxy_net:
+    name: proxy_net
+    driver: bridge

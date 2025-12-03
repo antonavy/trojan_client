@@ -1,0 +1,81 @@
+{
+  "log": {
+    "loglevel": "warning",
+    "error": "",
+    "access": ""
+  },
+  "inbounds": [
+    {
+      "port": 1080,
+      "protocol": "socks",
+      "listen": "0.0.0.0",
+      "settings": {
+        "udp": true,
+        "auth": "noauth"
+      }
+    },
+    {
+      "port": 1087,
+      "protocol": "http",
+      "listen": "0.0.0.0",
+      "settings": {
+        "timeout": 360
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "trojan",
+      "settings": {
+        "servers": [
+          {
+            "address": "${TROJAN_SERVER}",
+            "port": ${TROJAN_PORT},
+            "password": "${TROJAN_PASSWORD}",
+            "level": 0
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "wsSettings": {
+          "path": "${TROJAN_PATH}",
+          "headers": {
+            "host": "${TROJAN_SERVER}"
+          }
+        },
+        "tlsSettings": {
+          "serverName": "${TROJAN_SERVER}",
+          "allowInsecure": false,
+          "fingerprint": "chrome"
+        }
+      },
+      "mux": {
+        "enabled": false,
+        "concurrency": 8
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {
+        "domainStrategy": "UseIP"
+      }
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole",
+      "settings": {
+        "response": {
+          "type": "none"
+        }
+      }
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": []
+  }
+}
